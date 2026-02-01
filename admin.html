@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<body>
+  <h2>Admin Approval</h2>
+  <input id="pw" type="password" placeholder="Admin password" />
+  <button onclick="login()">Login</button>
+  <ul id="list"></ul>
+
+<script>
+async function login() {
+  const pw = document.getElementById('pw').value;
+  const r = await fetch('/api/admin/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password: pw })
+  });
+
+  if (r.ok) loadPending();
+  else alert('Wrong password');
+}
+
+async function loadPending() {
+  const r = await fetch('/api/admin/pending');
+  const items = await r.json();
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+
+  items.forEach(i => {
+    const li = document.createElement('li');
+    li.innerHTML = `Square ${i.id} – ${i.claimed_by}
+      <button onclick="approve(${i.id})">Approve</button>
+      <button onclick="reject(${i.id})">Reject</button>`;
+    list.appendChild(li);
+  });
+}
+
+async function approve(id) {
+  await fetch('/api/admin/approve', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ squareId: id })
+  });
+  loadPending();
+}
+
+async function reject(id) {
+  await fetch('/api/admin/reject', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ squareId: id })
+  });
+  loadPending();
+}
+</script>
+</body>
+</html>
